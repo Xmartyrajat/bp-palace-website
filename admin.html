@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · BP Palace</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121110;--side:#0c0b0a;--panel:#1b1a18;--card:#222120;--line:#34312d;--ink:#f2ede5;--soft:#a39c92;--gold:#c7a26a;--gold2:#dcbb86;--deep:#0e0d0c;--ok:#5fbf7a;--bad:#e8806f;--blue:#8ab4f8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Jost,system-ui,sans-serif}
+h1,h2,h3{font-family:"Gilda Display",Georgia,serif;font-weight:400;margin:0;letter-spacing:.02em}
+a{color:var(--gold2)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:42px;padding:8px 11px;background:var(--deep);border:1px solid var(--line);border-radius:6px;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
+textarea{min-height:76px;resize:vertical;line-height:1.5}
+label,.lbl{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border:1px solid var(--gold);background:var(--gold);color:#16130f;font-weight:500;letter-spacing:.03em;cursor:pointer;text-decoration:none;white-space:nowrap;border-radius:6px}
+.btn:hover{background:var(--gold2)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--gold);background:var(--card)}
+.btn.sm{min-height:34px;padding:0 11px;font-size:14px}
+.btn.del{border-color:transparent;background:transparent;color:var(--bad)}
+.btn.del:hover{border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.muted{color:var(--soft)}.small{font-size:13px}
+.hide{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card+.card{margin-top:16px}
+.card h3{font-size:20px;margin-bottom:4px}
+.card .sub{color:var(--soft);font-size:13px;margin:0 0 14px}
+.toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;background:var(--gold);color:#16130f;padding:10px 18px;z-index:99;font-weight:500;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.toast.err{background:var(--bad)}
+.pill{display:inline-block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line);border-radius:20px;color:var(--gold2)}
+.empty{padding:36px;text-align:center;color:var(--soft);border:1px dashed var(--line);border-radius:10px}
+
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,#221d16,#0c0b0a 70%)}
+#login .card{width:min(420px,100%);display:grid;gap:14px;padding:32px}
+#login img{width:110px;margin:0 auto;border-radius:8px}
+#login h1{text-align:center;font-size:26px;text-transform:uppercase;letter-spacing:.08em}
+
+/* shell */
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.sbrand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.sbrand img{width:40px;height:40px;object-fit:cover;object-position:50% 38%;border-radius:6px}
+.sbrand b{display:block;font:400 18px "Gilda Display",serif;letter-spacing:.1em;text-transform:uppercase}
+.sbrand small{color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.nav{padding:10px 10px 20px;flex:1}
+.nav .grp{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6f685f;padding:16px 10px 6px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:9px 10px;min-height:40px;color:var(--soft);cursor:pointer}
+.nav button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+.nav button:hover{background:var(--panel);color:var(--ink)}
+.nav button[aria-current=page]{background:var(--panel);color:var(--gold2);box-shadow:inset 3px 0 0 var(--gold)}
+.nav .badge{margin-left:auto;background:var(--gold);color:#16130f;font-size:12px;font-weight:600;border-radius:20px;padding:0 7px;line-height:20px}
+.me{border-top:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:10px}
+.me .av{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#16130f;display:grid;place-items:center;font-weight:600}
+.me div{flex:1;line-height:1.25;font-size:14px}
+.me small{color:var(--soft)}
+.top{display:none}
+main{padding:26px clamp(16px,3vw,36px) 70px;max-width:1280px;width:100%}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
+.ph h2{font-size:30px}
+.ph p{margin:4px 0 0;color:var(--soft);font-size:14px}
+@media(max-width:900px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;inset:0 auto 0 0;width:270px;z-index:50;transform:translateX(-100%);transition:transform .25s}
+ body.menu aside{transform:none}
+ body.menu::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40}
+ .top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--side);border-bottom:1px solid var(--line);padding:8px 14px}
+ .top b{font:400 18px "Gilda Display",serif;letter-spacing:.1em;text-transform:uppercase}
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:6px 14px;min-height:38px;cursor:pointer;color:var(--soft)}
+.chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);background:#2a241b}
+
+/* overview */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpi b{display:block;font:400 38px/1.1 "Gilda Display",serif;color:var(--gold2)}
+.kpi span{color:var(--soft);font-size:13px}
+.latest .li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.latest .li span:first-of-type{flex:1}
+.shortcuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.shortcuts button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:left;cursor:pointer;color:var(--ink)}
+.shortcuts button:hover{border-color:var(--gold)}
+.shortcuts small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
+
+/* enquiries */
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.stat{border:1px solid var(--line);background:var(--panel);padding:8px 14px;cursor:pointer;min-height:44px;display:flex;gap:8px;align-items:center;border-radius:8px}
+.stat b{font:400 22px "Gilda Display",serif;color:var(--gold2)}
+.stat[aria-pressed=true]{border-color:var(--gold)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-bottom:16px;align-items:end}
+@media(max-width:760px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters>:first-child{grid-column:1/-1}}
+.enq{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:16px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.enq[data-s=new]{border-left-color:var(--gold)}.enq[data-s=confirmed]{border-left-color:var(--ok)}.enq[data-s=lost]{border-left-color:#6d6660;opacity:.8}
+@media(max-width:1000px){.enq{grid-template-columns:minmax(0,1fr)}}
+.enq h3{font-size:20px}
+.tag{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line);border-radius:20px;color:var(--gold2);margin-right:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--soft)}.kv dd{margin:0}
+.msg{white-space:pre-wrap;font-size:14px;color:var(--soft);margin-top:6px}
+
+/* quotes */
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:1100px){.qwrap{grid-template-columns:minmax(0,1fr)}}
+.items .it{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,.8fr) minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.paper{background:#fff;color:#1d1a16;padding:32px;font-size:14px;position:sticky;top:20px;border-radius:4px}
+.paper h1{font-size:26px;letter-spacing:.12em;text-transform:uppercase;color:#7a5a24}
+.paper .top2{display:flex;justify-content:space-between;gap:16px;align-items:start;border-bottom:2px solid #c7a26a;padding-bottom:14px;margin-bottom:16px}
+.paper .top2 img{width:76px;height:76px;object-fit:cover}
+.paper table{width:100%;border-collapse:collapse;margin:14px 0}
+.paper th,.paper td{text-align:left;padding:7px 6px;border-bottom:1px solid #e4ddd2}
+.paper td.r,.paper th.r{text-align:right;white-space:nowrap}
+.paper .tot td{font-weight:600;font-size:16px;border-top:2px solid #1d1a16}
+.paper .ft{font-size:12px;color:#5d564d;margin-top:18px}
+.qlist .q{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.qlist .q span:first-child{flex:1}
+
+/* content editors */
+.fields{display:grid;gap:14px}
+.fld .hint{font-size:12px;color:var(--soft);margin-top:4px;display:flex;justify-content:space-between;gap:10px}
+.fld.changed input,.fld.changed textarea{border-color:#6b5a3c}
+.fld .rs{background:none;border:0;color:var(--gold2);cursor:pointer;font-size:12px;padding:0}
+.savebar{position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.slot{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.slot .th{aspect-ratio:16/10;background:#000 center/cover no-repeat;position:relative}
+.slot .th .pill{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6)}
+.slot .bd{padding:12px;display:grid;gap:8px}
+.slot .bd b{font-weight:500}
+.lrow{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.lrow .pic{width:96px;aspect-ratio:4/3;background:#000 center/cover no-repeat;border-radius:6px;cursor:pointer;display:grid;place-items:end center;font-size:11px;color:#fff;text-shadow:0 1px 3px #000;padding-bottom:4px}
+.lrow .ctl{display:flex;flex-direction:column;gap:4px}
+.lrow.nopic{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:620px){.lrow{grid-template-columns:72px minmax(0,1fr)}.lrow .pic{width:72px}.lrow .ctl{grid-column:1/-1;flex-direction:row}}
+.mrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,.9fr) auto auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.mrow .vg{display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap}
+.mrow .vg input{width:20px;min-height:20px}
+@media(max-width:800px){.mrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mrow>:nth-child(2){grid-column:1/-1}}
+.switch{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)}
+.switch input{width:20px;min-height:20px}
+/* seo */
+.serp{background:#202124;border-radius:8px;padding:14px 16px;font-family:arial,sans-serif;margin-bottom:14px}
+.serp .u{color:#bdc1c6;font-size:13px}
+.serp .t{color:var(--blue);font-size:19px;line-height:1.3;margin:3px 0}
+.serp .d{color:#bdc1c6;font-size:14px;line-height:1.5}
+.meter{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter i.warn{background:#d9a441}.meter i.bad{background:var(--bad)}
+.seocard{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.seocard{grid-template-columns:minmax(0,1fr)}}
+.share{aspect-ratio:1.91/1;background:#000 center/cover no-repeat;border-radius:8px;border:1px solid var(--line)}
+
+@media print{
+  body{background:#fff}
+  body *{visibility:hidden}
+  #paper,#paper *{visibility:visible}
+  #paper{position:absolute;left:0;top:0;width:100%;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="setup" class="hide" style="min-height:100vh;display:grid;place-items:center;padding:20px">
+<div class="card" style="max-width:560px"><h2>Admin panel not connected yet</h2><p class="muted">Open <b>config.js</b> in the website folder and paste your Supabase Project URL and key, then upload the folder to Netlify again.</p></div>
+</div>
+
+<section id="login" class="hide">
+<form class="card" id="lf">
+<img src="bp-palace-logo.jpeg" alt="BP Palace">
+<h1>Staff login</h1>
+<div><label for="le">Email</label><input id="le" type="email" autocomplete="username" required></div>
+<div><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required></div>
+<p class="small" id="lerr" style="color:var(--bad);margin:0;min-height:1em" role="alert"></p>
+<button class="btn" type="submit" id="lbtn">Sign in</button>
+<button class="btn ghost sm" type="button" id="forgot">Forgot password?</button>
+</form>
+<form class="card hide" id="rf">
+<h1>Set a new password</h1>
+<div><label for="rp">New password (8+ characters)</label><input id="rp" type="password" minlength="8" autocomplete="new-password" required></div>
+<button class="btn" type="submit">Save password</button>
+</form>
+</section>
+
+<div id="app" class="hide">
+<div class="top"><button class="btn ghost sm" id="mopen" type="button" aria-label="Open menu">☰</button><b>BP Palace</b><span class="muted small" id="tview"></span></div>
+<div class="shell">
+<aside>
+<a class="sbrand" href="index.html" target="_blank" rel="noopener"><img src="bp-palace-logo.jpeg" alt=""><span><b>BP Palace</b><small>Admin panel</small></span></a>
+<nav class="nav" id="nav">
+<button data-v="home" data-r="all"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Overview</button>
+<div class="grp" data-r="all">Business</div>
+<button data-v="enq" data-r="all"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 7l8 6 8-6"/></svg>Enquiries<span class="badge hide" id="nbadge"></span></button>
+<button data-v="quo" data-r="all"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/></svg>Quotations</button>
+<div class="grp" data-r="mgr">Website</div>
+<button data-v="pages" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg>Pages &amp; text</button>
+<button data-v="photos" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 9h.01"/></svg>Photos &amp; gallery</button>
+<button data-v="rooms" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M3 18V8M21 18v-5H3M7 13v-2h4v2"/></svg>Rooms &amp; prices</button>
+<button data-v="lists" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Events, FAQ &amp; places</button>
+<button data-v="menu" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v6a3 3 0 0 0 6 0V3M17 3c-2 2-2 7 0 9v9"/></svg>Restaurant menu</button>
+<button data-v="seo" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg>SEO</button>
+<div class="grp" data-r="mgr">Settings</div>
+<button data-v="settings" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Contact &amp; offer</button>
+<button data-v="team" data-r="own"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M22 21c0-3-2-5-4-6"/></svg>Team</button>
+</nav>
+<div class="me"><span class="av" id="av"></span><div><span id="whoname"></span><br><small id="whorole"></small></div><button class="btn ghost sm" id="out" type="button">Sign out</button></div>
+</aside>
+
+<main>
+<!-- OVERVIEW -->
+<section id="v-home" class="view">
+<div class="ph"><div><h2 id="hello">Welcome</h2><p id="today"></p></div><a class="btn ghost" href="index.html" target="_blank" rel="noopener">Open website ↗</a></div>
+<div class="kpis">
+<div class="kpi"><b id="k-new">0</b><span>New enquiries waiting</span></div>
+<div class="kpi"><b id="k-week">0</b><span>Enquiries in the last 7 days</span></div>
+<div class="kpi"><b id="k-conf">0</b><span>Confirmed this month</span></div>
+<div class="kpi"><b id="k-quo">0</b><span>Quotations this month</span></div>
+</div>
+<div class="grid g2" style="align-items:start">
+<div class="card latest"><h3>Latest enquiries</h3><p class="sub">Newest first. Open Enquiries to update them.</p><div id="latest"></div></div>
+<div class="card"><h3>Quick actions</h3><p class="sub">Common jobs in one click.</p><div class="shortcuts" id="shortcuts"></div></div>
+</div>
+</section>
+
+<!-- ENQUIRIES -->
+<section id="v-enq" class="view hide">
+<div class="ph"><div><h2>Enquiries</h2><p>Everything guests send from the website. Refreshes every minute.</p></div>
+<div class="row"><button class="btn ghost sm" id="refresh" type="button">↻ Refresh</button><button class="btn ghost sm" id="csv" type="button">Download Excel (CSV)</button></div></div>
+<div class="stats" id="chips"></div>
+<div class="filters">
+<div><label for="fq">Search name, phone or note</label><input id="fq" type="search" placeholder="e.g. Kumar or 98765"></div>
+<div><label for="fk">Type</label><select id="fk"><option value="">All types</option><option value="banquet">Banquet / event</option><option value="room">Room stay</option><option value="restaurant">Restaurant</option></select></div>
+<div><label for="fs">Status</label><select id="fs"><option value="">All statuses</option></select></div>
+<button class="btn ghost sm" id="fclear" type="button">Clear</button>
+</div>
+<div id="elist"></div>
+</section>
+
+<!-- QUOTES -->
+<section id="v-quo" class="view hide">
+<div class="ph"><div><h2>Quotation maker</h2><p>Fill in the left side; the quotation on the right updates as you type.</p></div>
+<button class="btn ghost sm" id="qnew" type="button">+ New quotation</button></div>
+<div class="qwrap">
+<form class="card grid" id="qf">
+<div class="grid g2">
+<div><label for="q-cust">Customer name</label><input id="q-cust" required></div>
+<div><label for="q-phone">Mobile</label><input id="q-phone" type="tel" inputmode="tel"></div>
+<div><label for="q-ev">Event</label><select id="q-ev"></select></div>
+<div><label for="q-date">Event date</label><input id="q-date" type="date"></div>
+<div><label for="q-venue">Venue</label><select id="q-venue"><option>Outdoor lawn (up to 1,200 seated)</option><option>Grand banquet hall (up to 500 seated)</option><option>Banquet hall (up to 150 seated)</option><option>Terrace (up to 50 seated)</option><option>Restaurant</option></select></div>
+<div><label for="q-guests">Guests (plates)</label><input id="q-guests" type="number" min="0" inputmode="numeric" value="100"></div>
+<div><label for="q-plate">Price per plate (₹)</label><input id="q-plate" type="number" min="0" inputmode="numeric"></div>
+<div><label for="q-gst">GST</label><select id="q-gst"><option value="0">No GST</option><option value="5">5%</option><option value="18">18%</option></select></div>
+</div>
+<div>
+<span class="lbl">Extra items</span>
+<div class="items" id="items"></div>
+<div class="row"><button class="btn ghost sm" type="button" id="iadd">+ Add item</button>
+<button class="btn ghost sm" type="button" data-pre="Hall / lawn rent">Hall rent</button>
+<button class="btn ghost sm" type="button" data-pre="DJ">DJ</button>
+<button class="btn ghost sm" type="button" data-pre="Decoration">Decoration</button>
+<button class="btn ghost sm" type="button" data-pre="Guest rooms (per night)">Guest rooms</button></div>
+</div>
+<div class="grid g2">
+<div><label for="q-disc">Discount (₹)</label><input id="q-disc" type="number" min="0" inputmode="numeric" value="0"></div>
+<div><label for="q-note">Note on quotation</label><input id="q-note" placeholder="e.g. Advance 25% to confirm the date"></div>
+</div>
+<div class="row"><button class="btn" type="submit" id="qsave">Save quotation</button><button class="btn ghost" type="button" id="qprint">Print / Save as PDF</button><a class="btn ghost" id="qwa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+<p class="small muted" id="qmsg" style="margin:0"></p>
+</form>
+<div class="paper" id="paper"></div>
+</div>
+<div class="card qlist" style="margin-top:18px"><h3>Saved quotations</h3><div id="qlist"><p class="muted">None yet.</p></div></div>
+</section>
+
+<!-- PAGES & TEXT -->
+<section id="v-pages" class="view hide">
+<div class="ph"><div><h2>Pages &amp; text</h2><p>Every heading and paragraph on the website. Changed boxes are outlined; clear a box to go back to the original text.</p></div><a class="btn ghost" id="pview" href="index.html" target="_blank" rel="noopener">View this page ↗</a></div>
+<div class="chips" id="pchips"></div>
+<div id="pfields"></div>
+<div class="savebar"><button class="btn" id="psave" type="button">Save text changes</button><span class="small muted" id="pinfo"></span></div>
+</section>
+
+<!-- PHOTOS -->
+<section id="v-photos" class="view hide">
+<div class="ph"><div><h2>Photos &amp; gallery</h2><p>Replace any photo on the website. Large photos are made smaller automatically before upload.</p></div></div>
+<div class="chips" id="phchips"></div>
+<div class="slots" id="slots"></div>
+<div class="card" style="margin-top:22px">
+<h3>Gallery page</h3><p class="sub">The photos on the Gallery page, in this order. "Wide" photos take two spaces, "Tall" photos take two rows.</p>
+<div id="galed"></div>
+<div class="row"><button class="btn ghost sm" type="button" id="galadd">+ Add photos</button><button class="btn" type="button" id="galsave">Save gallery</button><button class="btn ghost sm" type="button" id="galreset">Reset to original</button></div>
+</div>
+</section>
+
+<!-- ROOMS -->
+<section id="v-rooms" class="view hide">
+<div class="ph"><div><h2>Rooms &amp; prices</h2><p>Shown on the Home and Rooms pages, in the booking bar and in the enquiry form. Bookings themselves still happen on MakeMyTrip and your hotel software.</p></div></div>
+<div class="card"><h3>Prices used everywhere</h3><p class="sub">Per night, before taxes.</p>
+<div class="grid g3">
+<div><label for="p-bf">Breakfast add-on per room (₹)</label><input id="p-bf" type="number" min="0" inputmode="numeric"></div>
+<div><label for="p-plate">Banquet per plate from (₹)</label><input id="p-plate" type="number" min="0" inputmode="numeric"></div>
+</div></div>
+<div class="card"><h3>Room types</h3><p class="sub">Name, price, features (separate with commas) and photo. Use the arrows to change the order.</p>
+<div id="roomed"></div>
+<button class="btn ghost sm" type="button" id="roomadd">+ Add room type</button>
+</div>
+<div class="savebar"><button class="btn" id="roomsave" type="button">Save rooms &amp; prices</button><button class="btn ghost sm" id="roomreset" type="button">Reset rooms to original</button></div>
+</section>
+
+<!-- LISTS -->
+<section id="v-lists" class="view hide">
+<div class="ph"><div><h2>Events, FAQ &amp; places</h2><p>The cards and lists shown on the Events, Contact, Rooms and About pages.</p></div></div>
+<div class="chips" id="lchips"><button type="button" data-l="events" aria-pressed="true">Events we host</button><button type="button" data-l="faq" aria-pressed="false">FAQ</button><button type="button" data-l="nearby" aria-pressed="false">Nearby places</button></div>
+<div class="card"><h3 id="ltitle"></h3><p class="sub" id="lsub"></p><div id="led"></div><button class="btn ghost sm" type="button" id="ladd">+ Add</button></div>
+<div class="savebar"><button class="btn" id="lsave" type="button">Save</button><button class="btn ghost sm" id="lreset" type="button">Reset to original</button></div>
+</section>
+
+<!-- MENU -->
+<section id="v-menu" class="view hide">
+<div class="ph"><div><h2>Restaurant menu</h2><p>Shown on the Dining page under "Our menu". Leave empty to hide the menu.</p></div></div>
+<div class="card"><div id="mlist"></div>
+<div class="row"><button class="btn ghost sm" type="button" id="madd">+ Add dish</button></div></div>
+<div class="savebar"><button class="btn" type="button" id="msave">Save menu</button></div>
+</section>
+
+<!-- SEO -->
+<section id="v-seo" class="view hide">
+<div class="ph"><div><h2>SEO</h2><p>How each page appears in Google and when shared. Aim for a title of 50–60 characters and a description of 120–160.</p></div></div>
+<div class="chips" id="schips"></div>
+<div class="card seocard">
+<div>
+<div class="serp"><div class="u" id="s-url"></div><div class="t" id="s-t"></div><div class="d" id="s-d"></div></div>
+<div class="fields">
+<div class="fld"><label for="s-title">Page title (shown in Google and the browser tab)</label><input id="s-title" maxlength="90"><div class="hint"><span id="s-tc"></span><button class="rs" type="button" data-rs="title">Use original</button></div><div class="meter"><i id="s-tm"></i></div></div>
+<div class="fld"><label for="s-desc">Meta description (the grey text in Google)</label><textarea id="s-desc" maxlength="320"></textarea><div class="hint"><span id="s-dc"></span><button class="rs" type="button" data-rs="desc">Use original</button></div><div class="meter"><i id="s-dm"></i></div></div>
+</div>
+</div>
+<div>
+<span class="lbl">Share image (WhatsApp, Facebook)</span>
+<div class="share" id="s-img"></div>
+<div class="row" style="margin-top:10px"><button class="btn ghost sm" type="button" id="s-imgup">Replace image</button><button class="btn ghost sm" type="button" id="s-imgrs">Use original</button></div>
+<p class="small muted">Best size 1200 × 630.</p>
+</div>
+</div>
+<div class="savebar"><button class="btn" id="ssave" type="button">Save SEO for this page</button></div>
+<div class="card"><h3>Site-wide</h3><p class="sub">Google Analytics shows how many people visit and from where.</p>
+<div class="grid g2"><div><label for="s-ga">Google Analytics measurement ID</label><input id="s-ga" placeholder="G-XXXXXXXXXX"></div></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="gasave" type="button">Save</button></div>
+<p class="small muted" style="margin-bottom:0">Already built in on every page: page titles and descriptions, Google hotel details (address, map location, phone, rooms, amenities), FAQ details for Google, page trail, sitemap.xml and robots.txt. Titles and descriptions you change here are read by Google. WhatsApp and Facebook link previews keep the original text until the site is published again.</p>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section id="v-settings" class="view hide">
+<div class="ph"><div><h2>Contact &amp; offer</h2><p>Phone numbers and links are replaced everywhere on the website.</p></div></div>
+<div class="card"><h3>Contact details</h3><p class="sub">Leave a box empty to keep the current number.</p>
+<div class="grid g2">
+<div><label for="c-phone1">Main phone</label><input id="c-phone1" placeholder="+91 70709 94574"></div>
+<div><label for="c-phone2">Second phone</label><input id="c-phone2" placeholder="+91 62014 12414"></div>
+<div><label for="c-banquet1">Banquet bookings</label><input id="c-banquet1" placeholder="+91 79797 07245"></div>
+<div><label for="c-banquet2">Banquet bookings (second)</label><input id="c-banquet2" placeholder="+91 93863 79099"></div>
+<div><label for="c-whatsapp">WhatsApp number</label><input id="c-whatsapp" placeholder="+91 70709 94574"></div>
+<div><label for="c-email">Email (shown on Contact page and footer)</label><input id="c-email" type="email" placeholder="info@bppalace.in"></div>
+<div><label for="c-instagram">Instagram link</label><input id="c-instagram" placeholder="https://www.instagram.com/bppalacehotels/"></div>
+<div><label for="c-facebook">Facebook link</label><input id="c-facebook" placeholder="https://www.facebook.com/B.PPalaceHotel"></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn" type="button" id="csave">Save contact details</button></div>
+</div>
+<div class="card"><h3>Offer banner</h3><p class="sub">A gold strip at the bottom of every page, for festival offers or announcements.</p>
+<label class="switch"><input type="checkbox" id="o-on"> Show the offer banner</label>
+<div class="grid g2" style="margin-top:10px">
+<div><label for="o-text">Offer text</label><input id="o-text" maxlength="140" placeholder="e.g. Wedding season: free decoration on bookings above 300 plates"></div>
+<div><label for="o-link">Link (optional, must start with https://)</label><input id="o-link" type="url" placeholder="https://wa.me/917070994574"></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn" type="button" id="osave">Save offer</button></div>
+</div>
+</section>
+
+<!-- TEAM -->
+<section id="v-team" class="view hide">
+<div class="ph"><div><h2>Team</h2><p>People who can sign in to this panel.</p></div></div>
+<div class="card"><div id="team"></div></div>
+<div class="card"><h3>Add or remove someone</h3><p class="sub" style="margin:0">1. In Supabase open Authentication → Users → Add user, enter their email and a password, tick Auto confirm.<br>2. Ask Claude (or run the line in the setup guide) to give them the Manager or Front desk role.<br>To remove someone, delete them in Supabase → Authentication → Users.</p></div>
+<div class="card"><h3>What each role can do</h3><p class="sub" style="margin:0"><b>Owner</b>: everything, including deleting enquiries.<br><b>Manager</b>: enquiries, quotations and all website editing.<br><b>Front desk</b>: enquiries and quotations only.</p></div>
+</section>
+</main>
+</div>
+</div>
+<input type="file" id="picker" accept="image/*" hidden>
+<input type="file" id="mpicker" accept="image/*" multiple hidden>
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const inr=n=>"₹"+Math.round(+n||0).toLocaleString("en-IN");
+const toast=(t,bad)=>{document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast"+(bad?" err":"");d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3200)};
+const C=window.BP_CONFIG||{};
+if(!C.url||!C.key||!window.supabase){$("setup").classList.remove("hide");throw new Error("not configured")}
+const db=window.supabase.createClient(C.url,C.key);
+const ST={new:"New",called:"Called",quoted:"Quote sent",confirmed:"Confirmed",lost:"Lost"};
+const KIND={room:"Room stay",banquet:"Banquet / event",restaurant:"Restaurant"};
+const ROLE={owner:"Owner",manager:"Manager",staff:"Front desk"};
+const PAGES=[["home","Home","index.html"],["rooms","Rooms","rooms.html"],["about","About","about.html"],["dining","Dining","dining.html"],["events","Events","events.html"],["gallery","Gallery","gallery.html"],["contact","Contact","contact.html"]];
+let me=null,role=null,ENQ=[],SET={},QUOTES=[],DEF={texts:{},images:{},lists:{},seo:{}};
+const isMgr=()=>role=="owner"||role=="manager";
+
+/* ---------- auth ---------- */
+const showLogin=()=>{$("login").classList.remove("hide");$("app").classList.add("hide")};
+$("lf").addEventListener("submit",async e=>{e.preventDefault();$("lerr").textContent="";$("lbtn").disabled=true;
+const {error}=await db.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});$("lbtn").disabled=false;
+if(error)$("lerr").textContent="Wrong email or password. Try again, or use Forgot password."});
+$("forgot").onclick=async()=>{const em=$("le").value.trim();if(!em){$("lerr").textContent="Type your email first, then press Forgot password.";return}
+const {error}=await db.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+$("lerr").textContent=error?"Could not send the email. Try again later.":"If this email is on the team, a reset link has been sent. Check your inbox."};
+$("rf").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.auth.updateUser({password:$("rp").value});
+if(error)toast("Could not save the password: "+error.message,1);else{toast("Password saved.");$("rf").classList.add("hide");$("lf").classList.remove("hide");start()}});
+$("out").onclick=async()=>{await db.auth.signOut();location.reload()};
+db.auth.onAuthStateChange((ev)=>{if(ev=="PASSWORD_RECOVERY"){$("login").classList.remove("hide");$("app").classList.add("hide");$("lf").classList.add("hide");$("rf").classList.remove("hide");return}
+if(ev=="SIGNED_IN"&&!me)setTimeout(start,0);if(ev=="SIGNED_OUT")showLogin()});
+
+let starting=false;
+const start=async()=>{if(starting)return;starting=true;try{
+const {data:{session}}=await db.auth.getSession();if(!session){showLogin();return}
+me=session.user;const {data:st}=await db.from("staff").select("name,role").eq("user_id",me.id).maybeSingle();
+if(!st){$("lerr").textContent="You are signed in, but not added to the BP Palace team yet. Ask the owner to add you.";await db.auth.signOut();me=null;showLogin();return}
+role=st.role;const nm=st.name||me.email;$("whoname").textContent=nm;$("whorole").textContent=ROLE[role];$("av").textContent=nm.trim()[0].toUpperCase();
+$("hello").textContent="Namaste, "+nm.split(" ")[0];$("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.querySelectorAll("[data-r]").forEach(x=>x.classList.toggle("hide",x.dataset.r=="mgr"&&!isMgr()||x.dataset.r=="own"&&role!="owner"));
+$("login").classList.add("hide");$("app").classList.remove("hide");
+try{DEF=await (await fetch("defaults.json",{cache:"no-store"})).json()}catch(x){}
+await loadSettings();await Promise.all([loadEnq(),loadQuotes()]);if(role=="owner")loadTeam();
+buildShortcuts();show(location.hash.slice(1)||"home");setInterval(loadEnq,60000)}finally{starting=false}};
+start();
+
+/* ---------- navigation ---------- */
+const VIEWS=["home","enq","quo","pages","photos","rooms","lists","menu","seo","settings","team"];
+const show=v=>{const b=document.querySelector(`.nav [data-v="${v}"]`);if(!VIEWS.includes(v)||!b||b.classList.contains("hide"))v="home";
+VIEWS.forEach(x=>$("v-"+x).classList.toggle("hide",x!=v));document.querySelectorAll(".nav [data-v]").forEach(x=>x.toggleAttribute("aria-current",x.dataset.v==v));
+document.querySelector(`.nav [data-v="${v}"]`).setAttribute("aria-current","page");$("tview").textContent=document.querySelector(`.nav [data-v="${v}"]`).textContent.trim();
+if(history.replaceState)history.replaceState(null,"","#"+v);document.body.classList.remove("menu");scrollTo(0,0);RENDER[v]?.()};
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)show(b.dataset.v)});
+$("mopen").onclick=()=>document.body.classList.add("menu");
+document.addEventListener("click",e=>{if(document.body.classList.contains("menu")&&!e.target.closest("aside")&&!e.target.closest("#mopen"))document.body.classList.remove("menu")});
+const tab=t=>show(t);
+const RENDER={};
+
+/* ---------- settings storage ---------- */
+const loadSettings=async()=>{const {data}=await db.from("settings").select("key,value");SET={};(data||[]).forEach(r=>SET[r.key]=r.value)};
+const saveSetting=async(key,value,msg)=>{const {error}=await db.from("settings").upsert({key,value,updated_at:new Date().toISOString(),updated_by:me.email});
+if(error){toast("Could not save: "+error.message,1);return false}SET[key]=value;toast(msg||"Saved. The website is updated.");return true};
+const shrink=f=>new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1920/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error("Could not read the photo")),"image/jpeg",.84)};img.onerror=()=>no(new Error("This file is not a photo we can read"));img.src=URL.createObjectURL(f)});
+const upload=async f=>{toast("Uploading photo…");const blob=await shrink(f);const path=`site/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+const {error}=await db.storage.from("site-photos").upload(path,blob,{contentType:"image/jpeg"});if(error)throw error;return db.storage.from("site-photos").getPublicUrl(path).data.publicUrl};
+const pick=(multi)=>new Promise(ok=>{const i=$(multi?"mpicker":"picker");i.value="";i.onchange=()=>ok(multi?[...i.files]:i.files[0]);i.click()});
+const pickUpload=async()=>{const f=await pick();if(!f)return null;try{return await upload(f)}catch(x){toast("Upload failed: "+x.message,1);return null}};
+const bg=u=>`background-image:url('${esc(String(u||"").replace(/['"\\()]/g,""))}')`;
+const day=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"";
+const when=d=>d?new Date(d).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+
+/* ---------- overview ---------- */
+const renderHome=()=>{const now=Date.now(),m=new Date();m.setDate(1);m.setHours(0,0,0,0);
+$("k-new").textContent=ENQ.filter(e=>e.status=="new").length;$("k-week").textContent=ENQ.filter(e=>now-new Date(e.created_at)<6048e5).length;
+$("k-conf").textContent=ENQ.filter(e=>e.status=="confirmed"&&new Date(e.updated_at||e.created_at)>=m).length;$("k-quo").textContent=QUOTES.filter(q=>new Date(q.created_at)>=m).length;
+$("latest").innerHTML=ENQ.slice(0,6).map(e=>`<div class="li"><span><b>${esc(e.name)}</b> <span class="muted small">· ${esc(e.event_type||KIND[e.kind])}</span></span><span class="small muted">${esc(when(e.created_at))}</span><span class="pill">${esc(ST[e.status])}</span></div>`).join("")||`<p class="muted">No enquiries yet.</p>`;
+const n=ENQ.filter(e=>e.status=="new").length;$("nbadge").textContent=n;$("nbadge").classList.toggle("hide",!n)};
+RENDER.home=renderHome;
+const buildShortcuts=()=>{const S=[["enq","Reply to enquiries","Call back new guests"],["quo","Make a quotation","For a wedding or event"]];
+if(isMgr())S.push(["rooms","Change room prices","Rates and breakfast"],["photos","Replace photos","Any photo on the site"],["settings","Turn on an offer","Banner on every page"],["seo","Improve Google listing","Titles and descriptions"]);
+$("shortcuts").innerHTML=S.map(s=>`<button type="button" data-go="${s[0]}"><b>${s[1]}</b><small>${s[2]}</small></button>`).join("");
+$("shortcuts").onclick=e=>{const b=e.target.closest("[data-go]");if(b)show(b.dataset.go)}};
+/* ---------- enquiries ---------- */
+$("fs").innerHTML+=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+const loadEnq=async()=>{const {data,error}=await db.from("enquiries").select("*").order("created_at",{ascending:false}).limit(1000);
+if(error){toast("Could not load enquiries: "+error.message,1);return}ENQ=data;renderEnq();renderHome()};
+$("refresh").onclick=()=>{loadEnq();toast("Refreshed.")};
+const filtered=()=>{const q=$("fq").value.trim().toLowerCase(),k=$("fk").value,s=$("fs").value;
+return ENQ.filter(e=>(!k||e.kind==k)&&(!s||e.status==s)&&(!q||[e.name,e.phone,e.notes,e.message].join(" ").toLowerCase().includes(q)))};
+const renderEnq=()=>{const cnt={};ENQ.forEach(e=>cnt[e.status]=(cnt[e.status]||0)+1);
+$("chips").innerHTML=Object.entries(ST).map(([k,v])=>`<button class="chip" type="button" data-s="${k}" aria-pressed="${$("fs").value==k}"><b>${cnt[k]||0}</b>${v}</button>`).join("");
+const L=filtered();
+$("elist").innerHTML=L.length?L.map(e=>{const ph=(e.phone||"").replace(/\D/g,"");const wa=ph.length==10?"91"+ph:ph;
+return `<article class="enq" data-s="${esc(e.status)}" data-id="${esc(e.id)}">
+<div><span class="tag">${esc(KIND[e.kind]||e.kind)}</span>${e.event_type?`<span class="tag">${esc(e.event_type)}</span>`:""}
+<h3 style="margin-top:8px">${esc(e.name)}</h3>
+<p style="margin:4px 0"><a href="tel:${esc(ph)}">${esc(e.phone)}</a> · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></p>
+<p class="small muted" style="margin:0">Received ${esc(when(e.created_at))}</p></div>
+<div><dl class="kv">${e.date_in?`<dt>${e.kind=="room"?"Check-in":"Date"}</dt><dd>${esc(day(e.date_in))}</dd>`:""}${e.date_out?`<dt>Check-out</dt><dd>${esc(day(e.date_out))}</dd>`:""}${e.guests?`<dt>Guests</dt><dd>${esc(e.guests)}</dd>`:""}${e.room_type?`<dt>Room</dt><dd>${esc(e.room_type)}${e.rooms>1?" × "+esc(e.rooms):""}</dd>`:""}</dl>
+${e.message?`<p class="msg">“${esc(e.message)}”</p>`:""}</div>
+<div class="grid" style="gap:8px">
+<div class="row"><div style="flex:1"><label>Status</label><select class="est">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k==e.status?" selected":""}>${v}</option>`).join("")}</select></div>
+${e.kind!="room"?`<button class="btn ghost sm eq" type="button">Make quote</button>`:""}</div>
+<div><label>Team notes</label><textarea class="enote" placeholder="e.g. Wants lawn + DJ. Call back Monday.">${esc(e.notes)}</textarea></div>
+<div class="row"><button class="btn sm esave" type="button">Save note</button>${role=="owner"?`<button class="btn del sm edel" type="button">Delete</button>`:""}
+<span class="small muted">${e.updated_by?`Last change: ${esc(e.updated_by)}, ${esc(when(e.updated_at))}`:""}</span></div>
+</div></article>`}).join(""):`<div class="empty">${ENQ.length?"No enquiries match these filters.":"No enquiries yet. They will appear here when guests send the form on the website."}</div>`};
+["fq","fk","fs"].forEach(i=>$(i).addEventListener("input",renderEnq));
+$("fclear").onclick=()=>{$("fq").value="";$("fk").value="";$("fs").value="";renderEnq()};
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;$("fs").value=$("fs").value==b.dataset.s?"":b.dataset.s;renderEnq()});
+const upd=async(id,patch)=>{const {error}=await db.from("enquiries").update({...patch,updated_at:new Date().toISOString(),updated_by:me.email}).eq("id",id);
+if(error){toast("Could not save: "+error.message,1);return}const e=ENQ.find(x=>x.id==id);Object.assign(e,patch,{updated_by:me.email,updated_at:new Date().toISOString()});toast("Saved.");renderEnq()};
+$("elist").addEventListener("change",e=>{if(e.target.classList.contains("est"))upd(e.target.closest(".enq").dataset.id,{status:e.target.value})});
+$("elist").addEventListener("click",async e=>{const card=e.target.closest(".enq");if(!card)return;const id=card.dataset.id;
+if(e.target.closest(".esave"))upd(id,{notes:card.querySelector(".enote").value.trim()||null});
+if(e.target.closest(".edel")&&confirmDel(card)){const {error}=await db.from("enquiries").delete().eq("id",id);if(error)toast(error.message,1);else{ENQ=ENQ.filter(x=>x.id!=id);renderEnq();toast("Deleted.")}}
+if(e.target.closest(".eq")){const en=ENQ.find(x=>x.id==id);newQuote();qEnq=id;$("q-cust").value=en.name;$("q-phone").value=en.phone;if(en.event_type)$("q-ev").value=en.event_type;if(en.date_in)$("q-date").value=en.date_in;if(en.guests)$("q-guests").value=en.guests;renderQuote();tab("quo")}});
+const confirmDel=card=>{const b=card.querySelector(".edel");if(b.dataset.sure){return true}b.dataset.sure=1;b.textContent="Press again to delete for ever";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Delete"}},4000);return false};
+$("csv").onclick=()=>{const cols=["created_at","kind","event_type","name","phone","date_in","date_out","guests","rooms","room_type","message","status","notes","updated_by"];
+const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const csv=[cols.join(","),...filtered().map(e=>cols.map(c=>q(e[c])).join(","))].join("\r\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download=`bp-palace-enquiries-${new Date().toISOString().slice(0,10)}.csv`;a.click()};
+
+/* ---------- quotations ---------- */
+let qId=null,qEnq=null,qNum=null;
+const itemRow=(d="",q=1,r=0)=>{const w=document.createElement("div");w.className="it";w.innerHTML=`<input class="i-d" placeholder="Item" value="${esc(d)}" aria-label="Item"><input class="i-q" type="number" min="0" value="${esc(q)}" aria-label="Quantity" inputmode="numeric"><input class="i-r" type="number" min="0" value="${esc(r)}" aria-label="Rate in rupees" inputmode="numeric"><button class="btn del sm i-x" type="button" aria-label="Remove item">✕</button>`;$("items").append(w);renderQuote();return w};
+$("iadd").onclick=()=>itemRow().querySelector("input").focus();
+document.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const p=b.dataset.pre;itemRow(p,1,p.startsWith("Guest rooms")?(roomsNow()[0]?.price||2000):0).querySelector(".i-r").focus()});
+$("items").addEventListener("click",e=>{if(e.target.closest(".i-x")){e.target.closest(".it").remove();renderQuote()}});
+$("qf").addEventListener("input",()=>renderQuote());
+const qData=()=>{const items=[...$("items").children].map(w=>({d:w.querySelector(".i-d").value.trim(),q:+w.querySelector(".i-q").value||0,r:+w.querySelector(".i-r").value||0})).filter(i=>i.d);
+const guests=+$("q-guests").value||0,plate=+$("q-plate").value||0,food=guests*plate,extra=items.reduce((s,i)=>s+i.q*i.r,0),disc=+$("q-disc").value||0,gstp=+$("q-gst").value||0;
+const taxable=Math.max(0,food+extra-disc),gst=taxable*gstp/100;return{items,guests,plate,food,extra,disc,gstp,taxable,gst,total:taxable+gst}};
+const renderQuote=()=>{const d=qData();const dt=$("q-date").value;
+$("paper").innerHTML=`<div class="top2"><div><h1>Quotation</h1><p style="margin:6px 0 0">${qNum?"No. BP-Q-"+String(qNum).padStart(4,"0")+" · ":""}${new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</p></div><img src="bp-palace-logo.jpeg" alt="BP Palace"></div>
+<p style="margin:0"><b>BP Palace</b> · Rooms | Restaurant | Banquet<br>Bypass NH 30, Karmalichak, near SBI Bank, Begampur, Patna 800009<br>+91 79797 07245 · +91 70709 94574</p>
+<p style="margin:16px 0 0"><b>For:</b> ${esc($("q-cust").value)||"—"}${$("q-phone").value?" · "+esc($("q-phone").value):""}<br><b>Event:</b> ${esc($("q-ev").value)}${dt?" on "+esc(day(dt)):""}<br><b>Venue:</b> ${esc($("q-venue").value)}</p>
+<table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>
+${d.guests&&d.plate?`<tr><td>Food (per plate)</td><td class="r">${d.guests}</td><td class="r">${inr(d.plate)}</td><td class="r">${inr(d.food)}</td></tr>`:""}
+${d.items.map(i=>`<tr><td>${esc(i.d)}</td><td class="r">${i.q}</td><td class="r">${inr(i.r)}</td><td class="r">${inr(i.q*i.r)}</td></tr>`).join("")}
+${d.disc?`<tr><td colspan="3">Discount</td><td class="r">− ${inr(d.disc)}</td></tr>`:""}
+${d.gstp?`<tr><td colspan="3">GST ${d.gstp}%</td><td class="r">${inr(d.gst)}</td></tr>`:""}
+<tr class="tot"><td colspan="3">Total</td><td class="r">${inr(d.total)}</td></tr></tbody></table>
+${$("q-note").value?`<p><b>Note:</b> ${esc($("q-note").value)}</p>`:""}
+<p class="ft">${d.gstp?"":"Taxes extra as applicable. "}Rates are valid for 15 days and the date is confirmed only after an advance payment. In-house DJ available; outside DJ and alcohol are not permitted.</p>`;
+const ph=$("q-phone").value.replace(/\D/g,"");const txt=`Quotation from BP Palace, Patna\nFor: ${$("q-cust").value}\nEvent: ${$("q-ev").value}${dt?" on "+day(dt):""}\nVenue: ${$("q-venue").value}\n${d.guests&&d.plate?`Food: ${d.guests} plates × ${inr(d.plate)} = ${inr(d.food)}\n`:""}${d.items.map(i=>`${i.d}: ${i.q} × ${inr(i.r)} = ${inr(i.q*i.r)}`).join("\n")}${d.items.length?"\n":""}${d.disc?`Discount: − ${inr(d.disc)}\n`:""}${d.gstp?`GST ${d.gstp}%: ${inr(d.gst)}\n`:""}Total: ${inr(d.total)}${$("q-note").value?"\nNote: "+$("q-note").value:""}\nCall +91 79797 07245 to confirm.`;
+$("qwa").href=`https://wa.me/${ph.length==10?"91"+ph:ph}?text=${encodeURIComponent(txt)}`};
+const fillEv=()=>{const v=$("q-ev").value;$("q-ev").innerHTML=[...listNow("events").map(e=>e.title),"Other function"].map(t=>`<option>${esc(t)}</option>`).join("");if(v)$("q-ev").value=v};
+const newQuote=()=>{qId=null;qEnq=null;qNum=null;$("qf").reset();fillEv();$("items").innerHTML="";$("q-plate").value=SET.prices?.plate||1170;$("qmsg").textContent="";renderQuote()};
+$("qnew").onclick=newQuote;
+$("qprint").onclick=()=>window.print();
+$("qf").addEventListener("submit",async e=>{e.preventDefault();const d=qData();
+const row={enquiry_id:qEnq,customer:$("q-cust").value.trim(),phone:$("q-phone").value.trim(),event_type:$("q-ev").value,event_date:$("q-date").value||null,venue:$("q-venue").value,guests:d.guests,plate_price:d.plate,items:d.items,discount:d.disc,gst_percent:d.gstp,total:Math.round(d.total),note:$("q-note").value.trim()||null,created_by:me.email};
+const res=qId?await db.from("quotes").update(row).eq("id",qId).select().single():await db.from("quotes").insert(row).select().single();
+if(res.error){toast("Could not save: "+res.error.message,1);return}qId=res.data.id;qNum=res.data.number;renderQuote();
+$("qmsg").textContent=`Saved as BP-Q-${String(qNum).padStart(4,"0")}.`;toast("Quotation saved.");
+if(qEnq){const en=ENQ.find(x=>x.id==qEnq);if(en&&(en.status=="new"||en.status=="called"))upd(qEnq,{status:"quoted"})}loadQuotes()});
+RENDER.quo=()=>{fillEv();if(!$("q-plate").value)$("q-plate").value=SET.prices?.plate||1170;renderQuote()};
+const loadQuotes=async()=>{const {data}=await db.from("quotes").select("*").order("created_at",{ascending:false}).limit(200);QUOTES=data||[];renderHome();
+$("qlist").innerHTML=QUOTES.length?QUOTES.map(q=>`<div class="q"><span><b>BP-Q-${String(q.number).padStart(4,"0")}</b> · ${esc(q.customer)} · ${esc(q.event_type)}${q.event_date?" · "+esc(day(q.event_date)):""}</span><span>${inr(q.total)}</span><span class="small muted">${esc(q.created_by||"")}</span><button class="btn ghost sm" type="button" data-q="${esc(q.id)}">Open</button></div>`).join(""):`<p class="muted">None yet.</p>`};
+$("qlist").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const q=QUOTES.find(x=>x.id==b.dataset.q);newQuote();qId=q.id;qEnq=q.enquiry_id;qNum=q.number;
+$("q-cust").value=q.customer;$("q-phone").value=q.phone||"";$("q-ev").value=q.event_type;$("q-date").value=q.event_date||"";$("q-venue").value=q.venue;$("q-guests").value=q.guests||0;$("q-plate").value=q.plate_price||0;$("q-disc").value=q.discount||0;$("q-gst").value=String(+q.gst_percent||0);$("q-note").value=q.note||"";
+(q.items||[]).forEach(i=>itemRow(i.d,i.q,i.r));renderQuote();scrollTo(0,0)});
+RENDER.enq=()=>renderEnq();
+
+
+/* ---------- shared helpers for website content ---------- */
+const listNow=k=>{const v=SET[k];return Array.isArray(v)&&v.length?v:(DEF.lists?.[k]||[])};
+const roomsNow=()=>{const v=SET.rooms;if(Array.isArray(v)&&v.length)return v;const P=SET.prices||{};return (DEF.lists?.rooms||[]).map((r,i)=>({...r,price:i==0&&P.deluxe?P.deluxe:i==1&&P.luxury?P.luxury:r.price}))};
+const pageChips=(el,cur,onPick,extra)=>{const L=[...PAGES,...(extra||[])];el.innerHTML=L.map(p=>`<button type="button" data-p="${p[0]}" aria-pressed="${p[0]==cur}">${p[1]}</button>`).join("");
+el.onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));onPick(b.dataset.p)}};
+const move=(arr,i,d)=>{const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]};
+
+/* ---------- pages & text ---------- */
+let curPage="home";
+const renderPages=()=>{pageChips($("pchips"),curPage,p=>{curPage=p;renderPages()});
+const T=SET.texts||{};const keys=Object.entries(DEF.texts||{}).filter(([k,d])=>d.pages.includes(curPage));
+const secs={};keys.forEach(([k,d])=>(secs[d.sec]=secs[d.sec]||[]).push([k,d]));
+$("pview").href=PAGES.find(p=>p[0]==curPage)[2];
+$("pfields").innerHTML=Object.entries(secs).map(([sec,list])=>`<div class="card"><h3>${esc(sec)}</h3><p class="sub">${list[0][1].pages.length>1?"Shown on: "+list[0][1].pages.map(p=>PAGES.find(x=>x[0]==p)[1]).join(", "):"&nbsp;"}</p><div class="fields grid g2">${list.map(([k,d])=>{const v=T[k]??d.v;const long=d.v.length>70||d.v.includes("\n");
+return `<div class="fld${T[k]!=null&&T[k]!==d.v?" changed":""}" style="${long?"grid-column:1/-1":""}"><label for="t-${k}">${esc(d.label)}</label>${long?`<textarea id="t-${k}" data-k="${k}" rows="${Math.min(6,Math.ceil(d.v.length/90)+1)}">${esc(v)}</textarea>`:`<input id="t-${k}" data-k="${k}" value="${esc(v)}">`}<div class="hint"><span></span><button class="rs" type="button" data-rk="${k}">Original text</button></div></div>`}).join("")}</div></div>`).join("")||`<div class="empty">No text to edit on this page.</div>`;
+$("pinfo").textContent=""};
+$("pfields").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;e.target.closest(".fld").classList.toggle("changed",e.target.value!==DEF.texts[k].v);$("pinfo").textContent="Unsaved changes"});
+$("pfields").addEventListener("click",e=>{const k=e.target.dataset.rk;if(!k)return;const f=$("t-"+k);f.value=DEF.texts[k].v;f.dispatchEvent(new Event("input",{bubbles:true}))});
+$("psave").onclick=async()=>{const T={...(SET.texts||{})};$("pfields").querySelectorAll("[data-k]").forEach(f=>{const k=f.dataset.k,v=f.value.trim();if(!v||v===DEF.texts[k].v)delete T[k];else T[k]=v});
+if(await saveSetting("texts",T,"Text saved. Reload the website page to see it."))renderPages()};
+RENDER.pages=renderPages;
+
+/* ---------- photos ---------- */
+let curPh="home";
+const imgNow=k=>{const o=(SET.images||{})[k];return o&&(o.url||o)||DEF.images[k]?.v};
+const renderPhotos=()=>{pageChips($("phchips"),curPh,p=>{curPh=p;renderPhotos()},[["all","Logo"]]);
+const I=SET.images||{};const L=Object.entries(DEF.images||{}).filter(([k,d])=>curPh=="all"?d.pages.length>1&&k=="logo":d.pages.includes(curPh)&&k!="logo");
+$("slots").innerHTML=L.map(([k,d])=>{const o=I[k];return `<div class="slot"><div class="th" style="${bg(imgNow(k))}">${o?`<span class="pill">Changed</span>`:""}</div><div class="bd"><b>${esc(d.label)}</b><span class="small muted">${esc(d.sec)}</span>
+<div><label for="alt-${k}">Description for Google (alt text)</label><input id="alt-${k}" data-alt="${k}" value="${esc(o?.alt??d.alt)}" placeholder="What the photo shows"></div>
+<div class="row"><button class="btn sm" type="button" data-up="${k}">Replace photo</button>${o?`<button class="btn ghost sm" type="button" data-orig="${k}">Use original</button>`:""}</div></div></div>`}).join("")||`<div class="empty">This page has no fixed photos. Room, event and gallery photos are edited in their own sections.</div>`;
+renderGal()};
+$("slots").addEventListener("click",async e=>{const up=e.target.dataset.up,rs=e.target.dataset.orig;
+if(up){const url=await pickUpload();if(!url)return;const I={...(SET.images||{})};I[up]={url,alt:$("alt-"+up).value.trim()};if(await saveSetting("images",I,"Photo replaced on the website."))renderPhotos()}
+if(rs){const I={...(SET.images||{})};delete I[rs];if(await saveSetting("images",I,"Original photo restored."))renderPhotos()}});
+$("slots").addEventListener("change",async e=>{const k=e.target.dataset.alt;if(!k)return;const I={...(SET.images||{})};I[k]={url:imgNow(k),alt:e.target.value.trim()};await saveSetting("images",I,"Description saved.")});
+/* gallery */
+let GAL=null;
+const renderGal=()=>{if(!GAL)GAL=JSON.parse(JSON.stringify(listNow("gallery")));
+$("galed").innerHTML=GAL.map((g,i)=>`<div class="lrow"><div class="pic" style="${bg(g.img)}" data-gup="${i}" title="Replace photo">Replace</div><div class="grid g2"><div><label>Caption</label><input data-gi="${i}" data-f="caption" value="${esc(g.caption)}"></div><div><label>Size</label><select data-gi="${i}" data-f="size"><option value="">Normal</option><option value="w"${g.size=="w"?" selected":""}>Wide</option><option value="t"${g.size=="t"?" selected":""}>Tall</option></select></div></div><div class="ctl"><button class="btn ghost sm" type="button" data-gm="${i}" data-d="-1" aria-label="Move up">↑</button><button class="btn ghost sm" type="button" data-gm="${i}" data-d="1" aria-label="Move down">↓</button><button class="btn del sm" type="button" data-gx="${i}" aria-label="Remove">✕</button></div></div>`).join("")||`<div class="empty">No photos. Add some.</div>`};
+$("galed").addEventListener("input",e=>{const i=e.target.dataset.gi;if(i!=null)GAL[i][e.target.dataset.f]=e.target.value});
+$("galed").addEventListener("click",async e=>{const t=e.target;
+if(t.dataset.gm){move(GAL,+t.dataset.gm,+t.dataset.d);renderGal()}
+if(t.dataset.gx){GAL.splice(+t.dataset.gx,1);renderGal()}
+if(t.dataset.gup){const url=await pickUpload();if(url){GAL[+t.dataset.gup].img=url;renderGal()}}});
+$("galadd").onclick=async()=>{const fs=await pick(true);for(const f of fs||[]){try{const url=await upload(f);GAL.push({img:url,caption:"",size:""});renderGal()}catch(x){toast("Upload failed: "+x.message,1)}}if(fs?.length)toast("Added. Press Save gallery.")};
+$("galsave").onclick=()=>saveSetting("gallery",GAL.filter(g=>g.img),"Gallery saved.");
+$("galreset").onclick=async()=>{if(await saveSetting("gallery",[],"Gallery reset to the original photos.")){GAL=null;renderGal()}};
+RENDER.photos=renderPhotos;
+
+/* ---------- rooms ---------- */
+let ROOMS=null;
+const renderRooms=()=>{if(!ROOMS)ROOMS=JSON.parse(JSON.stringify(roomsNow()));const P=SET.prices||{};$("p-bf").value=P.breakfast??200;$("p-plate").value=P.plate??1170;
+$("roomed").innerHTML=ROOMS.map((r,i)=>`<div class="lrow"><div class="pic" style="${bg(r.img)}" data-rup="${i}" title="Replace photo">Replace</div><div class="grid g3">
+<div><label>Room name</label><input data-ri="${i}" data-f="name" value="${esc(r.name)}"></div>
+<div><label>Price per night (₹)</label><input data-ri="${i}" data-f="price" type="number" min="0" inputmode="numeric" value="${esc(r.price)}"></div>
+<div><label>Label on photo</label><input data-ri="${i}" data-f="tag" value="${esc(r.tag)}" placeholder="e.g. Best value"></div>
+<div><label>View</label><input data-ri="${i}" data-f="view" value="${esc(r.view)}" placeholder="e.g. City view"></div>
+<div><label>Beds</label><input data-ri="${i}" data-f="beds" value="${esc(r.beds)}" placeholder="e.g. 1 double bed"></div>
+<div><label>Maximum guests</label><input data-ri="${i}" data-f="max" type="number" min="1" inputmode="numeric" value="${esc(r.max)}"></div>
+<div style="grid-column:1/-1"><label>Features (separate with commas)</label><input data-ri="${i}" data-f="f" value="${esc((Array.isArray(r.f)?r.f:[r.f]).join(", "))}"></div>
+</div><div class="ctl"><button class="btn ghost sm" type="button" data-rm="${i}" data-d="-1" aria-label="Move up">↑</button><button class="btn ghost sm" type="button" data-rm="${i}" data-d="1" aria-label="Move down">↓</button><button class="btn del sm" type="button" data-rx="${i}" aria-label="Remove room">✕</button></div></div>`).join("")};
+$("roomed").addEventListener("input",e=>{const i=e.target.dataset.ri;if(i==null)return;const f=e.target.dataset.f;ROOMS[i][f]=f=="f"?e.target.value.split(",").map(x=>x.trim()).filter(Boolean):(f=="price"||f=="max")?+e.target.value:e.target.value});
+$("roomed").addEventListener("click",async e=>{const t=e.target;
+if(t.dataset.rm){move(ROOMS,+t.dataset.rm,+t.dataset.d);renderRooms()}
+if(t.dataset.rx){if(ROOMS.length<2){toast("Keep at least one room.",1);return}ROOMS.splice(+t.dataset.rx,1);renderRooms()}
+if(t.dataset.rup){const url=await pickUpload();if(url){ROOMS[+t.dataset.rup].img=url;renderRooms()}}});
+$("roomadd").onclick=()=>{ROOMS.push({id:"r"+Date.now().toString(36),name:"New room",tag:"",price:0,img:"room-deluxe.jpg",view:"",beds:"",max:2,f:[]});renderRooms()};
+$("roomsave").onclick=async()=>{if(ROOMS.some(r=>!r.name||!(r.price>0))){toast("Every room needs a name and a price.",1);return}
+const P={...(SET.prices||{}),breakfast:+$("p-bf").value||0,plate:+$("p-plate").value||0,deluxe:ROOMS[0].price,luxury:(ROOMS[1]||ROOMS[0]).price};
+if(await saveSetting("prices",P)&&await saveSetting("rooms",ROOMS,"Rooms and prices saved."))renderRooms()};
+$("roomreset").onclick=async()=>{if(await saveSetting("rooms",[],"Rooms reset to the original.")){ROOMS=null;renderRooms()}};
+RENDER.rooms=renderRooms;
+
+/* ---------- events, faq, nearby ---------- */
+const LCFG={events:{t:"Events we host",s:"Cards on the Events page. The titles also appear in the enquiry form and the quotation maker.",pic:true,f:[["title","Event name"],["text","Short description","ta"]],blank:{title:"New event",text:"",img:"banquet.jpg"}},
+faq:{t:"Frequently asked questions",s:"Shown on the Contact and Rooms pages.",f:[["q","Question"],["a","Answer","ta"]],blank:{q:"",a:""}},
+nearby:{t:"Nearby places",s:"Shown on the About page, with a Directions button for each.",f:[["name","Place"],["km","Distance (km)","num"],["text","Short description","ta"]],blank:{name:"",km:1,text:""}}};
+let curL="events",LIST=null;
+const renderLists=()=>{const cfg=LCFG[curL];if(!LIST)LIST=JSON.parse(JSON.stringify(listNow(curL)));$("ltitle").textContent=cfg.t;$("lsub").textContent=cfg.s;
+$("led").innerHTML=LIST.map((it,i)=>`<div class="lrow${cfg.pic?"":" nopic"}">${cfg.pic?`<div class="pic" style="${bg(it.img)}" data-lup="${i}" title="Replace photo">Replace</div>`:""}<div class="grid g2">${cfg.f.map(([k,l,t])=>`<div style="${t=="ta"?"grid-column:1/-1":""}"><label>${l}</label>${t=="ta"?`<textarea data-li="${i}" data-f="${k}" rows="2">${esc(it[k])}</textarea>`:`<input data-li="${i}" data-f="${k}" ${t=="num"?'type="number" min="0" step="0.5" inputmode="decimal"':""} value="${esc(it[k])}">`}</div>`).join("")}</div><div class="ctl"><button class="btn ghost sm" type="button" data-lm="${i}" data-d="-1" aria-label="Move up">↑</button><button class="btn ghost sm" type="button" data-lm="${i}" data-d="1" aria-label="Move down">↓</button><button class="btn del sm" type="button" data-lx="${i}" aria-label="Remove">✕</button></div></div>`).join("")||`<div class="empty">Nothing here yet.</div>`};
+$("lchips").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;$("lchips").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));curL=b.dataset.l;LIST=null;renderLists()};
+$("led").addEventListener("input",e=>{const i=e.target.dataset.li;if(i!=null)LIST[i][e.target.dataset.f]=e.target.type=="number"?+e.target.value:e.target.value});
+$("led").addEventListener("click",async e=>{const t=e.target;if(t.dataset.lm){move(LIST,+t.dataset.lm,+t.dataset.d);renderLists()}if(t.dataset.lx){LIST.splice(+t.dataset.lx,1);renderLists()}
+if(t.dataset.lup){const url=await pickUpload();if(url){LIST[+t.dataset.lup].img=url;renderLists()}}});
+$("ladd").onclick=()=>{LIST.push({...LCFG[curL].blank});renderLists();const r=$("led").lastElementChild;r?.querySelector("input,textarea")?.focus()};
+$("lsave").onclick=async()=>{const k=LCFG[curL].f[0][0];const v=LIST.filter(x=>String(x[k]||"").trim());if(!v.length){toast("Add at least one item, or use Reset to original.",1);return}if(await saveSetting(curL,v)){LIST=null;renderLists()}};
+$("lreset").onclick=async()=>{if(await saveSetting(curL,[],"Reset to the original.")){LIST=null;renderLists()}};
+RENDER.lists=renderLists;
+
+/* ---------- menu ---------- */
+const menuRow=(m={})=>{const w=document.createElement("div");w.className="mrow";w.innerHTML=`<input class="m-c" placeholder="Category, e.g. Starters" value="${esc(m.cat||"")}" aria-label="Category"><input class="m-n" placeholder="Dish name" value="${esc(m.name||"")}" aria-label="Dish name"><input class="m-p" type="number" min="0" placeholder="Price ₹" value="${esc(m.price??"")}" aria-label="Price" inputmode="numeric"><label class="vg"><input type="checkbox" class="m-v"${m.veg!==false?" checked":""}> Veg</label><button class="btn ghost sm m-u" type="button" aria-label="Move up">↑</button><button class="btn ghost sm m-d" type="button" aria-label="Move down">↓</button><button class="btn del sm m-x" type="button" aria-label="Remove dish">✕</button>`;$("mlist").append(w);return w};
+let menuDone=false;RENDER.menu=()=>{if(menuDone)return;menuDone=true;$("mlist").innerHTML="";(SET.menu||[]).forEach(m=>menuRow(m));if(!(SET.menu||[]).length)menuRow({cat:"Starters"})};
+$("madd").onclick=()=>{const last=$("mlist").lastElementChild;menuRow({cat:last?last.querySelector(".m-c").value:""}).querySelector(".m-n").focus()};
+$("mlist").addEventListener("click",e=>{const r=e.target.closest(".mrow");if(!r)return;if(e.target.closest(".m-x"))r.remove();if(e.target.closest(".m-u")&&r.previousElementSibling)r.previousElementSibling.before(r);if(e.target.closest(".m-d")&&r.nextElementSibling)r.nextElementSibling.after(r)});
+$("msave").onclick=()=>saveSetting("menu",[...$("mlist").children].map(r=>({cat:r.querySelector(".m-c").value.trim(),name:r.querySelector(".m-n").value.trim(),price:+r.querySelector(".m-p").value||0,veg:r.querySelector(".m-v").checked})).filter(m=>m.name),"Menu saved.");
+
+/* ---------- SEO ---------- */
+let curS="home",sImg=null;
+const meterSet=(m,c,len,lo,hi)=>{m.style.width=Math.min(100,len/hi*100)+"%";m.className=len>=lo&&len<=hi?"":len<lo*0.6||len>hi*1.15?"bad":"warn";c.textContent=`${len} characters · aim for ${lo}–${hi}`};
+const seoPreview=()=>{const d=DEF.seo[curS];const t=$("s-title").value||d.title,ds=$("s-desc").value||d.desc;$("s-t").textContent=t.length>62?t.slice(0,60)+"…":t;$("s-d").textContent=ds.length>162?ds.slice(0,158)+"…":ds;
+$("s-url").textContent=(DEF.domain||location.origin).replace(/^https?:\/\//,"")+" › "+(d.file=="index.html"?"":d.file.replace(".html",""));meterSet($("s-tm"),$("s-tc"),t.length,50,60);meterSet($("s-dm"),$("s-dc"),ds.length,120,160);
+$("s-img").style.backgroundImage=`url("${sImg||d.img}")`};
+const renderSeo=()=>{pageChips($("schips"),curS,p=>{curS=p;renderSeo()});const o=(SET.seo||{})[curS]||{},d=DEF.seo[curS];$("s-title").value=o.title||d.title;$("s-desc").value=o.desc||d.desc;sImg=o.img||null;$("s-ga").value=(SET.seo||{})._site?.ga||"";seoPreview()};
+$("s-title").oninput=$("s-desc").oninput=seoPreview;
+document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{const d=DEF.seo[curS];if(b.dataset.rs=="title")$("s-title").value=d.title;else $("s-desc").value=d.desc;seoPreview()});
+$("s-imgup").onclick=async()=>{const u=await pickUpload();if(u){sImg=u;seoPreview();toast("Image ready. Press Save SEO.")}};
+$("s-imgrs").onclick=()=>{sImg=null;seoPreview()};
+$("ssave").onclick=()=>{const d=DEF.seo[curS],S={...(SET.seo||{})},t=$("s-title").value.trim(),ds=$("s-desc").value.trim();const o={};if(t&&t!=d.title)o.title=t;if(ds&&ds!=d.desc)o.desc=ds;if(sImg)o.img=sImg;
+if(Object.keys(o).length)S[curS]=o;else delete S[curS];saveSetting("seo",S,"SEO saved for the "+PAGES.find(p=>p[0]==curS)[1]+" page.")};
+$("gasave").onclick=()=>{const g=$("s-ga").value.trim().toUpperCase();if(g&&!/^G-[A-Z0-9]+$/.test(g)){toast("The ID should look like G-ABC123XYZ.",1);return}saveSetting("seo",{...(SET.seo||{}),_site:{ga:g}},g?"Google Analytics is on.":"Google Analytics removed.")};
+RENDER.seo=renderSeo;
+
+/* ---------- contact & offer ---------- */
+const CF=["phone1","phone2","banquet1","banquet2","whatsapp","email","instagram","facebook"];
+RENDER.settings=()=>{const c=SET.contact||{};CF.forEach(k=>$("c-"+k).value=c[k]||"");const O=SET.offer||{};$("o-on").checked=!!O.on;$("o-text").value=O.text||"";$("o-link").value=O.link||""};
+$("csave").onclick=()=>{const c={};for(const k of CF){const v=$("c-"+k).value.trim();if(!v)continue;
+if(["phone1","phone2","banquet1","banquet2","whatsapp"].includes(k)&&v.replace(/\D/g,"").length<10){toast("Check the number in "+k.replace(/\d/,"")+": it needs 10 digits.",1);return}
+if(["instagram","facebook"].includes(k)&&!/^https:\/\//.test(v)){toast("Links must start with https://",1);return}
+if(k=="email"&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast("Check the email address.",1);return}c[k]=v}
+saveSetting("contact",c,"Contact details saved.")};
+$("osave").onclick=()=>{const link=$("o-link").value.trim();if(link&&!/^https:\/\//.test(link)){toast("The link must start with https://",1);return}
+if($("o-on").checked&&!$("o-text").value.trim()){toast("Write the offer text first.",1);return}saveSetting("offer",{on:$("o-on").checked,text:$("o-text").value.trim(),link},$("o-on").checked?"Offer banner is live.":"Offer banner turned off.")};
+
+/* ---------- team ---------- */
+const loadTeam=async()=>{const {data}=await db.from("staff").select("name,role,created_at").order("created_at");
+$("team").innerHTML=(data||[]).map(t=>`<div class="latest"><div class="li"><span><b>${esc(t.name||"(no name)")}</b></span><span class="pill">${esc(ROLE[t.role])}</span><span class="small muted">since ${esc(new Date(t.created_at).toLocaleDateString("en-IN",{month:"short",year:"numeric"}))}</span></div></div>`).join("")};
+}
+</script>
+</body></html>
