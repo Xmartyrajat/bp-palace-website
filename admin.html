@@ -212,7 +212,7 @@ main{padding:26px clamp(16px,3vw,36px) 70px;max-width:1280px;width:100%}
 <button data-v="seo" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg>SEO</button>
 <div class="grp" data-r="mgr">Settings</div>
 <button data-v="settings" data-r="mgr"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Contact &amp; offer</button>
-<button data-v="team" data-r="own"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M22 21c0-3-2-5-4-6"/></svg>Team</button>
+<button data-v="team" data-r="own"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M22 21c0-3-2-5-4-6"/></svg>Team &amp; logins</button>
 </nav>
 <div class="me"><span class="av" id="av"></span><div><span id="whoname"></span><br><small id="whorole"></small></div><button class="btn ghost sm" id="out" type="button">Sign out</button></div>
 </aside>
@@ -390,9 +390,23 @@ main{padding:26px clamp(16px,3vw,36px) 70px;max-width:1280px;width:100%}
 
 <!-- TEAM -->
 <section id="v-team" class="view hide">
-<div class="ph"><div><h2>Team</h2><p>People who can sign in to this panel and their roles.</p></div></div>
-<div class="card"><div id="team"></div></div>
-<div class="card"><h3>What each role can do</h3><p class="sub" style="margin:0"><b>Owner</b>: everything, including deleting enquiries.<br><b>Manager</b>: enquiries, quotations and all website editing.<br><b>Front desk</b>: enquiries and quotations only.</p></div>
+<div class="ph"><div><h2>Team &amp; logins</h2><p>Create logins for your staff, change their role, reset a password or remove access.</p></div></div>
+<div class="card"><h3>Create a staff login</h3><p class="sub">The person signs in at this admin page with the email and password you set here.</p>
+<form id="tf" class="grid g4" autocomplete="off">
+<div><label for="t-name">Name</label><input id="t-name" required placeholder="e.g. Rahul Kumar"></div>
+<div><label for="t-email">Email</label><input id="t-email" type="email" required placeholder="rahul@gmail.com" autocomplete="off"></div>
+<div><label for="t-role">Role</label><select id="t-role"><option value="staff">Front desk</option><option value="manager">Manager</option><option value="owner">Owner</option></select></div>
+<div><label for="t-pass">Password (8+ characters)</label><div class="row" style="flex-wrap:nowrap"><input id="t-pass" type="text" minlength="8" required autocomplete="new-password" spellcheck="false"><button class="btn ghost sm" type="button" id="t-gen" title="Make a strong password">Generate</button></div></div>
+<div style="grid-column:1/-1" class="row"><button class="btn" type="submit" id="t-create">Create login</button><span class="small muted" id="t-msg"></span></div>
+</form>
+<div id="t-done" class="hide" style="margin-top:14px;border:1px dashed var(--gold);border-radius:8px;padding:14px">
+<b>Login created.</b> Share these details with the person:
+<pre id="t-cred" style="white-space:pre-wrap;font:14px/1.6 Jost,sans-serif;margin:8px 0 12px"></pre>
+<div class="row"><button class="btn sm" type="button" id="t-copy">Copy login details</button><a class="btn ghost sm" id="t-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+</div>
+</div>
+<div class="card"><h3>Team</h3><p class="sub">Everyone who can sign in to this panel.</p><div id="team"><p class="muted">Loading…</p></div></div>
+<div class="card"><h3>What each role can do</h3><p class="sub" style="margin:0"><b>Owner</b>: everything, including staff logins and deleting enquiries.<br><b>Manager</b>: enquiries, quotations and all website editing.<br><b>Front desk</b>: enquiries and quotations only.</p></div>
 </section>
 </main>
 </div>
@@ -687,9 +701,31 @@ saveSetting("contact",c,"Contact details saved.")};
 $("osave").onclick=()=>{const link=$("o-link").value.trim();if(link&&!/^https:\/\//.test(link)){toast("The link must start with https://",1);return}
 if($("o-on").checked&&!$("o-text").value.trim()){toast("Write the offer text first.",1);return}saveSetting("offer",{on:$("o-on").checked,text:$("o-text").value.trim(),link},$("o-on").checked?"Offer banner is live.":"Offer banner turned off.")};
 
-/* ---------- team ---------- */
-const loadTeam=async()=>{const {data}=await db.from("staff").select("name,role,created_at").order("created_at");
-$("team").innerHTML=(data||[]).map(t=>`<div class="latest"><div class="li"><span><b>${esc(t.name||"(no name)")}</b></span><span class="pill">${esc(ROLE[t.role])}</span><span class="small muted">since ${esc(new Date(t.created_at).toLocaleDateString("en-IN",{month:"short",year:"numeric"}))}</span></div></div>`).join("")};
+/* ---------- team & logins ---------- */
+const staffApi=async body=>{const {data,error}=await db.functions.invoke("manage-staff",{body});
+if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(x){}throw new Error(m)}if(data&&data.error)throw new Error(data.error);return data};
+const genPass=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";const a=new Uint32Array(10);crypto.getRandomValues(a);return "Bp@"+[...a].map(x=>c[x%c.length]).join("")};
+$("t-gen").onclick=()=>{$("t-pass").value=genPass()};
+let TEAM=[],ME=null;
+const loadTeam=async()=>{try{const d=await staffApi({action:"list"});TEAM=d.staff||[];ME=d.me;renderTeam()}catch(x){$("team").innerHTML=`<p class="muted">Could not load the team: ${esc(x.message)}</p>`}};
+const renderTeam=()=>{$("team").innerHTML=TEAM.map(t=>{const me=t.user_id==ME;return `<div class="lrow nopic" data-u="${esc(t.user_id)}" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto"><div><b>${esc(t.name||"(no name)")}</b>${me?' <span class="pill">You</span>':""}<br><span class="small muted">${esc(t.email||"")}</span><br><span class="small muted">${t.last?"Last sign-in "+esc(when(t.last)):"Has not signed in yet"}</span></div>
+<div><label>Role</label><select class="t-r"${me?" disabled":""}>${Object.entries(ROLE).map(([k,v])=>`<option value="${k}"${k==t.role?" selected":""}>${v}</option>`).join("")}</select></div>
+<div class="ctl" style="align-self:center">${me?"":`<button class="btn ghost sm t-pw" type="button">New password</button><button class="btn del sm t-rm" type="button">Remove</button>`}</div>
+<div class="t-pwbox hide" style="grid-column:1/-1"><div class="row" style="flex-wrap:nowrap"><input class="t-np" type="text" minlength="8" placeholder="New password (8+ characters)" spellcheck="false"><button class="btn ghost sm t-npg" type="button">Generate</button><button class="btn sm t-nps" type="button">Save</button></div></div></div>`}).join("")||`<p class="muted">No one yet.</p>`};
+$("tf").addEventListener("submit",async e=>{e.preventDefault();const name=$("t-name").value.trim(),email=$("t-email").value.trim(),role=$("t-role").value,password=$("t-pass").value;
+if(password.length<8){toast("The password needs at least 8 characters.",1);return}$("t-create").disabled=true;$("t-msg").textContent="Creating…";
+try{await staffApi({action:"create",name,email,role,password});const link=location.origin+location.pathname;
+const cred=`BP Palace admin panel\nLink: ${link}\nEmail: ${email}\nPassword: ${password}\nRole: ${ROLE[role]}`;$("t-cred").textContent=cred;$("t-wa").href="https://wa.me/?text="+encodeURIComponent(cred);$("t-done").classList.remove("hide");
+toast("Login created for "+name+".");$("tf").reset();loadTeam()}catch(x){toast(x.message,1)}$("t-create").disabled=false;$("t-msg").textContent=""});
+$("t-copy").onclick=async()=>{try{await navigator.clipboard.writeText($("t-cred").textContent);toast("Copied.")}catch(x){toast("Copy was blocked. Select the text and copy it.",1)}};
+$("team").addEventListener("change",async e=>{if(!e.target.classList.contains("t-r"))return;const id=e.target.closest("[data-u]").dataset.u;try{await staffApi({action:"role",user_id:id,role:e.target.value});toast("Role changed.");loadTeam()}catch(x){toast(x.message,1);loadTeam()}});
+$("team").addEventListener("click",async e=>{const row=e.target.closest("[data-u]");if(!row)return;const id=row.dataset.u,t=TEAM.find(x=>x.user_id==id);
+if(e.target.closest(".t-pw"))row.querySelector(".t-pwbox").classList.toggle("hide");
+if(e.target.closest(".t-npg"))row.querySelector(".t-np").value=genPass();
+if(e.target.closest(".t-nps")){const p=row.querySelector(".t-np").value;if(p.length<8){toast("The password needs at least 8 characters.",1);return}try{await staffApi({action:"password",user_id:id,password:p});toast("New password saved for "+(t.name||t.email)+".");row.querySelector(".t-pwbox").classList.add("hide")}catch(x){toast(x.message,1)}}
+const rm=e.target.closest(".t-rm");if(rm){if(!rm.dataset.sure){rm.dataset.sure=1;rm.textContent="Press again to remove";setTimeout(()=>{if(rm.isConnected){delete rm.dataset.sure;rm.textContent="Remove"}},4000);return}
+try{await staffApi({action:"remove",user_id:id});toast((t.name||t.email)+" can no longer sign in.");loadTeam()}catch(x){toast(x.message,1)}}});
+RENDER.team=()=>loadTeam();
 }
 </script>
 </body></html>
